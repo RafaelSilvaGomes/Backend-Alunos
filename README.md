@@ -41,16 +41,135 @@ O DTO é uma boa prática utilizada para reduzir a exposição de dados e facili
 ---
 
 ## 4. Pré-requisitos
-Antes de rodar o back-end, garanta que o ambiente está configurado:
-1. **Java Instalado**: Versão 25.
-2. **IDE**: Verifique a versão do Java no seu ambiente (ex: no IntelliJ, acesse *Project Structure*) para evitar erros de compilação.
-3. **Dependências**: Sempre atualize e baixe as dependências do Maven/Gradle ao adicionar novidades ao projeto.
+
+### Execução recomendada com Docker
+
+Para executar o sistema completo, é necessário apenas:
+
+1. **Docker Desktop** instalado e aberto.
+2. Os repositórios do back-end e do front-end clonados lado a lado com estes nomes:
+
+```text
+Projeto Aluno/
+├── Backend-Alunos/
+└── Frontend-Alunos/
+```
+
+O Docker instala as versões necessárias de Java, Node.js e Nginx dentro das imagens. Portanto, não é necessário instalar essas ferramentas manualmente.
+
+### Execução local sem Docker
+
+Para executar somente o back-end diretamente na máquina, é necessário Java 25. Para executar o front-end diretamente, consulte o README do repositório `Frontend-Alunos`.
 
 ---
 
-## 5. Como Rodar o Projeto
+## 5. Como Rodar com Docker
 
-1. **Liberação de Portas**: Certifique-se de que as portas padrão da aplicação (ex: 8080) estão liberadas na sua máquina.
-2. **Execução**:
-   - Localize o arquivo principal da aplicação: `Tat3dsApplication.java`.
-   - Selecione este arquivo para rodar o projeto (ex: Run `Tat3dsApplication`).
+Abra um terminal na pasta `Backend-Alunos` e execute:
+
+```powershell
+docker compose up --build -d
+```
+
+Na primeira execução, o Docker baixa as imagens e dependências do projeto. As próximas execuções utilizam o cache e são mais rápidas.
+
+Confira se os serviços estão ativos:
+
+```powershell
+docker compose ps
+```
+
+O resultado deve exibir:
+
+- `backend`: aplicação Spring Boot na porta `8080`;
+- `frontend`: aplicação Angular servida pelo Nginx na porta `4200`.
+
+Depois, acesse:
+
+- **Sistema:** http://localhost:4200
+- **Saúde da API:** http://localhost:8080/actuator/health
+
+> [!NOTE]
+> A rota `http://localhost:8080/` não possui uma página visual e retorna 404. Isso é esperado, pois a porta 8080 fornece a API. A interface fica na porta 4200.
+
+### Comandos úteis
+
+Iniciar novamente sem reconstruir as imagens:
+
+```powershell
+docker compose up -d
+```
+
+Exibir os registros de execução:
+
+```powershell
+docker compose logs -f
+```
+
+Encerrar e remover os contêineres:
+
+```powershell
+docker compose down
+```
+
+Reconstruir após alterar o código:
+
+```powershell
+docker compose up --build -d
+```
+
+---
+
+## 6. Acesso pelo Celular e QR Code
+
+O computador e o celular precisam estar conectados à mesma rede Wi-Fi.
+
+No Windows, descubra o IPv4 do computador:
+
+```powershell
+ipconfig
+```
+
+Localize o campo `Endereço IPv4` do adaptador Wi-Fi e abra o sistema usando esse endereço. Exemplo:
+
+```text
+http://192.168.0.10:4200
+```
+
+É importante acessar o sistema pelo IP antes de gerar o QR Code. Se o sistema for aberto como `localhost`, o QR Code também apontará para `localhost`, que no celular representa o próprio aparelho.
+
+Se o acesso for bloqueado, autorize as portas `4200` e `8080` no Firewall do Windows e desative temporariamente serviços de VPN.
+
+---
+
+## 7. Arquitetura Docker
+
+| Arquivo | Responsabilidade |
+| :--- | :--- |
+| `Dockerfile` | Compila o Spring Boot com Java 25 e cria a imagem de execução do back-end. |
+| `../Frontend-Alunos/Dockerfile` | Compila o Angular com Node.js e publica os arquivos pelo Nginx. |
+| `compose.yaml` | Constrói, inicia e conecta os serviços, além de publicar as portas. |
+| `../Frontend-Alunos/nginx.conf` | Configura o servidor e mantém o funcionamento das rotas do Angular. |
+| `.dockerignore` | Evita copiar arquivos desnecessários para as imagens. |
+
+O `compose.yaml` aguarda a verificação de saúde do back-end antes de iniciar o front-end.
+
+O banco HSQLDB funciona em memória. Consequentemente, os dados cadastrados são apagados quando o contêiner do back-end é reiniciado.
+
+---
+
+## 8. Execução Local do Back-end
+
+Como alternativa ao Docker, com o Java 25 instalado, execute:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Também é possível abrir `Tat3dsApplication.java` na IDE e executar a classe principal.
+
+---
+
+## 9. Documentação Adicional
+
+O arquivo [`DOCKER.md`](DOCKER.md) contém um roteiro sugerido para a apresentação do projeto e outros comandos úteis.

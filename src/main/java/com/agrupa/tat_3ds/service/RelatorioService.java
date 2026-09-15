@@ -29,6 +29,7 @@ public class RelatorioService {
         List<GrupoRelatorioDTO> gruposDTO = listaGrupos.stream().map(g -> {
             List<String> nomesAlunos = grupoUsuarioRepo.findByGrupo(g)
                     .stream()
+                    .filter(gu -> gu.getUsuario() != null)
                     .map(gu -> gu.getUsuario().getNome())
                     .toList();
 
