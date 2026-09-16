@@ -49,17 +49,18 @@ docker compose down
 
 ## Como a solução foi organizada
 
+- O serviço `database` executa PostgreSQL e mantém os dados no volume `agrupa-data`.
 - O `Dockerfile` do back-end compila o projeto com Java 25 e gera uma imagem menor contendo apenas o JRE e o arquivo JAR.
 - O `Dockerfile` do front-end compila o Angular com Node 22 e entrega os arquivos estáticos pelo Nginx.
 - O `nginx.conf` redireciona rotas do Angular para `index.html`, permitindo abrir páginas internas diretamente.
-- O `compose.yaml` inicia os dois serviços, publica as portas 8080 e 4200 e espera o back-end ficar saudável antes de iniciar o front-end.
-- O banco HSQLDB permanece em memória; os dados são apagados quando o contêiner do back-end é reiniciado.
+- O `compose.yaml` inicia banco, back-end e front-end, publica as portas 8080 e 4200 e controla a ordem usando verificações de saúde.
+- O PostgreSQL persiste os dados mesmo após reiniciar os contêineres. `docker compose down -v` remove também o volume e apaga os dados.
 
 ## Roteiro sugerido para apresentação
 
 1. Mostre os dois `Dockerfile` e explique a compilação em duas etapas: uma etapa constrói o programa e a outra executa somente o resultado.
 2. Mostre o `compose.yaml` e explique que ele coordena os dois serviços e suas portas.
-3. Execute `docker compose up --build -d` e depois `docker compose ps` para comprovar que os dois contêineres estão ativos.
+3. Execute `docker compose up --build -d` e depois `docker compose ps` para comprovar que os três contêineres estão ativos.
 4. Abra o front-end, crie uma atividade e mostre a lista de grupos.
 5. Abra o QR Code, copie o link da sessão e entre como aluno em uma janela anônima.
 6. Escolha um grupo e confirme que o aluno aparece no painel do professor.

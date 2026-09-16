@@ -81,6 +81,7 @@ docker compose ps
 
 O resultado deve exibir:
 
+- `database`: banco PostgreSQL com armazenamento persistente;
 - `backend`: aplicação Spring Boot na porta `8080`;
 - `frontend`: aplicação Angular servida pelo Nginx na porta `4200`.
 
@@ -110,6 +111,12 @@ Encerrar e remover os contêineres:
 
 ```powershell
 docker compose down
+```
+
+Encerrar e também apagar todos os dados do banco:
+
+```powershell
+docker compose down -v
 ```
 
 Reconstruir após alterar o código:
@@ -152,9 +159,11 @@ Se o acesso for bloqueado, autorize as portas `4200` e `8080` no Firewall do Win
 | `../Frontend-Alunos/nginx.conf` | Configura o servidor e mantém o funcionamento das rotas do Angular. |
 | `.dockerignore` | Evita copiar arquivos desnecessários para as imagens. |
 
-O `compose.yaml` aguarda a verificação de saúde do back-end antes de iniciar o front-end.
+O `compose.yaml` inicia três serviços. Primeiro, sobe o PostgreSQL e aguarda sua verificação de saúde. Depois, inicia o back-end e, quando a API está saudável, inicia o front-end.
 
-O banco HSQLDB funciona em memória. Consequentemente, os dados cadastrados são apagados quando o contêiner do back-end é reiniciado.
+No Docker, os dados do PostgreSQL são armazenados no volume `agrupa-data` e permanecem disponíveis após reiniciar os contêineres. Para apagar o banco, execute `docker compose down -v`.
+
+Na execução local sem Docker, a aplicação continua usando o HSQLDB em memória como configuração padrão.
 
 ---
 
